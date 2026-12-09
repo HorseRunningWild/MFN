@@ -42,6 +42,14 @@ The noise chart plots HAA at 100 nm only as the lower bound of the paper's repor
 
 React, TypeScript, Vite, Tailwind CSS, FFT.js, Recharts, Lucide icons, and vite-plugin-pwa. Fonts are bundled locally; the running page makes no external asset requests.
 
+## GitHub Pages
+
+The project site is published from the `gh-pages` branch:
+
+https://horserunningwild.github.io/MFN/
+
+Run `npm run build:pages` to generate the site with the correct `/MFN/` base path. The contents of `dist/` are the deployable static site. Fonts are embedded in the CSS so the deployment contains no binary assets.
+
 ## Repository
 
 https://github.com/HorseRunningWild/MFN

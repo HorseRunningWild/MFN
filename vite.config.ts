@@ -35,6 +35,7 @@ export default defineConfig({
     }),
   ],
   build: {
+    assetsInlineLimit: 100000,
     rollupOptions: {
       output: {
         manualChunks: { charts: ['recharts'] },
