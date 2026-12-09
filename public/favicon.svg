@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">MFN interferogram icon</title>
+  <rect width="512" height="512" rx="88" fill="#111310"/>
+  <g fill="none" stroke="#f2f0e8" stroke-width="7" opacity="0.9">
+    <circle cx="256" cy="222" r="42"/>
+    <circle cx="256" cy="222" r="82" opacity="0.86"/>
+    <circle cx="256" cy="222" r="122" opacity="0.7"/>
+    <circle cx="256" cy="222" r="162" opacity="0.48"/>
+    <circle cx="256" cy="222" r="202" opacity="0.25"/>
+  </g>
+  <circle cx="256" cy="222" r="13" fill="#f2f0e8"/>
+  <path d="M88 398h84v42H88z" fill="#ff6534"/>
+  <path d="M172 398h84v42h-84z" fill="#e9ef65"/>
+  <path d="M256 398h84v42h-84z" fill="#a8d9a0"/>
+  <path d="M340 398h84v42h-84z" fill="#86b7e8"/>
+</svg>
