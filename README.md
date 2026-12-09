@@ -44,11 +44,13 @@ React, TypeScript, Vite, Tailwind CSS, FFT.js, Recharts, Lucide icons, and vite-
 
 ## GitHub Pages
 
-The project site is published from the `gh-pages` branch:
+The project site is configured for this address:
 
 https://horserunningwild.github.io/MFN/
 
-Run `npm run build:pages` to generate the site with the correct `/MFN/` base path. The contents of `dist/` are the deployable static site. Fonts are embedded in the CSS so the deployment contains no binary assets.
+To activate deployment, move the prepared `deploy-pages.yml` file to `.github/workflows/deploy-pages.yml` and commit that change in GitHub. The workflow then builds and publishes the site automatically on every push to `main`; it also supports manual runs from the Actions tab.
+
+Run `npm run build:pages` to test the same build locally. Fonts are embedded in the CSS so the deployment contains no binary assets.
 
 ## Repository
 
