@@ -4,9 +4,10 @@ import { FrameInspector } from '@/components/FrameInspector'
 import { InterferogramCanvas } from '@/components/InterferogramCanvas'
 import { generateInterferogram, decomposeDisplacement, HALF_WAVELENGTH_NM as period, WAVELENGTH_NM } from '@/lib/interferometry'
 import { PhasePlot } from './Question'
+import { PhaseAmbiguity } from './PhaseAmbiguity'
 
 const stops = [0.25, 1.25, 2.25].map(cycles => cycles * period)
-const end = 3 * period - 0.1
+const end = 3 * period
 
 export function InterferometerLab({ zh }: { zh: boolean }) {
   const lab = useRef<HTMLDivElement>(null)
@@ -26,7 +27,7 @@ export function InterferometerLab({ zh }: { zh: boolean }) {
       if (!previous) previous = now
       if (now - previous >= 40) {
         const step = Math.min(6, (now - previous) / 10)
-        setDistance(d => +(d >= end ? 0 : Math.min(end, d + step)).toFixed(1))
+        setDistance(d => d >= end ? 0 : Math.min(end, d + step))
         previous = now
       }
       id = requestAnimationFrame(tick)
@@ -63,10 +64,12 @@ export function InterferometerLab({ zh }: { zh: boolean }) {
           </div>
           <div className="range-row">
             <button className="round" onClick={() => setPlaying(!playing)} aria-label={playing ? (zh ? '暂停' : 'Pause scan') : (zh ? '连续移动镜面' : 'Scan mirror')} type="button">{playing ? <Pause size={15} fill="currentColor"/> : <Play size={15} fill="currentColor"/>}</button>
-            <input id="travel" type="range" min="0" max={end.toFixed(1)} step="0.1" value={distance} aria-valuetext={distance.toFixed(1)+' nm'} onChange={e => select(e.currentTarget.valueAsNumber)} />
+            <input id="travel" type="range" min="0" max={end.toFixed(1)} step="0.1" value={distance.toFixed(1)}
+              aria-valuetext={distance.toFixed(1)+' nm'} onPointerDown={() => setPlaying(false)}
+              onChange={({ currentTarget }) => select(currentTarget.value === currentTarget.max ? end : currentTarget.valueAsNumber)} />
             <button className="round reset" type="button" aria-label={zh ? '回到起点' : 'Reset to zero'} onClick={() => select(0)}><RotateCcw size={18}/></button>
           </div>
-          <PhasePlot distance={distance} zh={zh} />
+          <PhasePlot distance={distance} zh={zh} max={end} onMove={select} />
           <div className="split-value">
             <span><b>{order}</b> {zh ? '个完整周期' : (order === 1 ? 'full cycle' : 'full cycles')}</span>
             <span aria-hidden="true">+</span>
@@ -78,6 +81,7 @@ export function InterferometerLab({ zh }: { zh: boolean }) {
         <p>{zh ? <><strong>试着切换这三个位移。</strong>每次多走约 316.5 纳米，条纹完全相同。</> : <><strong>Try these three distances.</strong> Each step adds about 316.5 nm, yet the rings look identical.</>}</p>
         <div className="options">{stops.map(d => <button key={d} type="button" onClick={() => select(d)} aria-pressed={distance === d}>{d.toFixed(1)} nm</button>)}</div>
       </div>
+      <PhaseAmbiguity distance={distance} zh={zh}/>
       <FrameInspector displacement={distance} zh={zh}/>
     </section>
   )

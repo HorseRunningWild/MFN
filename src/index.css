@@ -417,3 +417,44 @@ footer .brand{font-size:1.25rem}
   .intro .ghost svg{display:none}
   .history .options button{padding-inline:7px}
 }
+
+/* Interferometer arms and live phase readout */
+.arm-diagram{user-select:none;-webkit-user-select:none;font:500 15px var(--sans);fill:#39414c}
+.arm-readout{display:flex;justify-content:space-between;gap:0 1em;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.phase-plot .arm-readout b{margin:0}
+.mirror-rail{cursor:ew-resize;touch-action:none}
+.mirror-grip{cursor:grab}
+.mirror-rail:active,.mirror-rail:active .mirror-grip{cursor:grabbing}
+.mirror-rail:focus-visible{outline:none}
+.mirror-rail:focus-visible .mirror-face{stroke:#3989de;stroke-width:4}
+.mirror-grip:hover .mirror-face{fill:#a6271d}
+.phase-equations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:clamp(28px,3.5vw,55px);border-block:1px solid var(--line);padding-block:30px}
+.phase-equations>div{display:grid;justify-items:center;align-items:center;grid-template-rows:auto 4.6rem auto}
+.phase-equations>div+div{border-left:1px solid var(--line)}
+.phase-equations .mini{font-size:clamp(.68rem,.9vw,.78rem);letter-spacing:.075em;color:var(--muted)}
+.phase-equations span{color:var(--red);font-size:.96rem;font-weight:550;font-variant-numeric:tabular-nums}
+.lab math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif;font-size:clamp(1.36rem,1.9vw,1.85rem);math-style:normal}
+.fitting{display:grid;grid-template-columns:1fr 1fr;gap:7%;margin-bottom:2.5rem}
+.fitting h3{font-size:clamp(1.85rem,2.45vw,2.65rem);margin-bottom:16px}
+.fitting p{color:var(--muted);font-size:clamp(.98rem,1.1vw,1.07rem);line-height:1.72;text-wrap:pretty}
+.fitting p+p{margin-top:14px}
+.fitting math{margin-block:.6em}
+@media(max-width:860px){
+  .phase-plot .arm-diagram{max-height:235px}
+  .fitting{grid-template-columns:1fr;gap:28px}
+}
+@media(max-width:750px){
+  .phase-equations{grid-template-columns:1fr;padding:0}
+  .phase-equations>div{grid-template-columns:auto 1fr;grid-template-rows:auto auto;padding-block:16px;justify-items:start;row-gap:2px}
+  .phase-equations>div+div{border-left:0;border-top:1px solid var(--line)}
+  .phase-equations math{grid-area:1/2/3/3;justify-self:end}
+  .phase-equations .mini{font-size:.68rem;letter-spacing:.05em;max-width:17em}
+  .phase-equations span{font-size:.85rem}
+}
+@media(max-width:580px){
+  .plot-modes{gap:0;justify-content:space-between}
+  .plot-modes button{font-size:clamp(.74rem,3.5vw,.92rem)}
+  .arm-diagram{font-size:20px}
+  .phase-equations .mini{max-width:12.5em}
+  .phase-equations math{font-size:clamp(1rem,5vw,1.35rem)}
+}

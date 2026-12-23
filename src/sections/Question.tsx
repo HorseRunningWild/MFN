@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ArmDiagram } from '@/components/ArmDiagram'
 import { HALF_WAVELENGTH_NM as period, decomposeDisplacement } from '@/lib/interferometry'
 
 function wave(phase: number) {
@@ -11,17 +12,20 @@ function wave(phase: number) {
 const reference = wave(0)
 const ticks = [0, 1, 2, 3]
 
-export function PhasePlot({ distance, zh }: { distance: number; zh: boolean }) {
-  const [waves, setWaves] = useState(true)
+export function PhasePlot({ distance, zh, max, onMove }: {
+  distance: number; zh: boolean; max: number; onMove: (nm: number) => void
+}) {
+  const [mode, setMode] = useState<'arm' | 'waves' | 'phase'>('arm')
   const { kappa } = decomposeDisplacement(distance)
   const x = 7 + 486 * distance / (period * 3)
   const level = (1 + Math.cos(2 * Math.PI * kappa)) / 2
   return <div className="phase-plot">
     <div className="plot-modes" role="group" aria-label={zh ? '选择图示' : 'Choose a plot'}>
-      <button type="button" aria-pressed={waves} onClick={() => setWaves(true)}>{zh ? '光波叠加' : 'Light waves'}</button>
-      <button type="button" aria-pressed={!waves} onClick={() => setWaves(false)}>{zh ? '相位跃变' : 'Phase jumps'}</button>
+      <button type="button" aria-pressed={mode === 'arm'} onClick={() => setMode('arm')}>{zh ? '干涉臂' : 'Mirrors'}</button>
+      <button type="button" aria-pressed={mode === 'waves'} onClick={() => setMode('waves')}>{zh ? '光波叠加' : 'Light waves'}</button>
+      <button type="button" aria-pressed={mode === 'phase'} onClick={() => setMode('phase')}>{zh ? '相位跃变' : 'Phase jumps'}</button>
     </div>
-    {waves ? <>
+    {mode === 'arm' ? <ArmDiagram brightness={Math.round(level*100)} distance={distance} max={max} zh={zh} onMove={onMove} /> : mode === 'waves' ? <>
       <div className="plot-key"><span>{zh ? '固定镜返回的光' : 'Fixed mirror'}</span><span>{zh ? '移动镜返回的光' : 'Moving mirror'}</span></div>
       <svg viewBox="0 0 500 148" role="img" aria-label={zh ? '两束返回光波的相对位置决定中心亮度。' : 'Two returning waves. Their relative alignment sets the brightness at the center.'}>
         {[29,74,119].map(y => <path key={y} d={`M7 ${y}h486`} stroke="#d8dadd"/>)}

@@ -18,6 +18,18 @@ export default function App() {
     document.documentElement.lang = zh ? 'zh-Hans' : 'en'
     document.title = zh ? 'MFN · 用光测量微小位移' : 'MFN · Measuring motion with light'
   }, [zh])
+  useEffect(() => {
+    // The browser can resolve a deep link before React mounts its target.
+    const { hash } = location
+    if (!hash) return
+    let cancelled = false
+    document.fonts.ready.then(() => {
+      if (!cancelled && location.hash === hash) {
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+      }
+    })
+    return () => { cancelled = true }
+  }, [])
   const toggleLanguage = () => {
     const lang = zh ? 'en' : 'zh'
     try { localStorage.setItem('mfn-language', lang) } catch { /* Storage may be disabled. */ }
