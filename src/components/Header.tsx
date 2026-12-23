@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { FileText, Menu, X } from 'lucide-react'
 
 export function Brand() {
-  return <a className="brand" href="#top" aria-label="MFN"><img alt="" src={import.meta.env.BASE_URL + 'favicon.svg'} width="38" height="38" />MFN</a>
+  return <a className="brand" href="#top" aria-label="MFN"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true" fill="none" stroke="#fa5042" strokeWidth="2.5">{[21.5, 17, 12, 6].map(r => <circle key={r} cx="24" cy="24" r={r}/>)}</svg>MFN</a>
 }
 
 export function Header({ zh, toggleLanguage }: { zh: boolean; toggleLanguage: () => void }) {

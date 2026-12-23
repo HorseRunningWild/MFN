@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Expand, Pause, Play, SlidersHorizontal, X } from 'lucide-react'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import preview from '@/assets/bench-low.webp'
 
-const bench = import.meta.env.BASE_URL + 'mk_blender.jpg'
+const base = import.meta.env.BASE_URL
+const srcSet = base + 'bench-960.webp 960w, ' + base + 'bench-1680.webp 1680w'
+const sizes = '(max-width: 860px) 100vw, (min-width: 1550px) 1165px, 75vw'
 
 const stops = [
   { x: 27, y: 71, en: 'Laser', zh: '激光器',
@@ -30,6 +33,7 @@ const altZh = '迈克尔逊干涉仪。左下方的激光照射中央棱镜，�
 export function Hero({ zh }: { zh: boolean }) {
   const [step, setStep] = useState<number | null>(null)
   const [playing, setPlaying] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const reducedMotion = useReducedMotion()
   const dialog = useRef<HTMLDialogElement>(null)
   const photo = useRef<HTMLDivElement>(null)
@@ -68,8 +72,8 @@ export function Hero({ zh }: { zh: boolean }) {
     step === 3 ? (zh ? '重新演示' : 'Replay tour') : (zh ? '继续演示' : 'Resume tour')
   return (
     <section className="hero" id="top">
-      <div className="bench" ref={photo}>
-        <img className="bench-image" src={bench} width="4096" height="3072" fetchPriority="high" alt={zh ? altZh : altEn}/>
+      <div className="bench" ref={photo} style={{backgroundImage: `url(${preview})`}}>
+        <img className="bench-image" src={base + 'bench-1680.webp'} srcSet={srcSet} sizes={sizes} width="1680" height="1260" fetchPriority="high" alt={zh ? altZh : altEn}/>
         <svg className="beam" viewBox="0 0 1000 750" fill="none" aria-hidden="true">
           {paths.map((path, i) => <g key={i} className={step === i ? 'lit' : ''}>
             <path d={path} className="ray-glow"/><path d={path} className="ray-core" />
@@ -92,7 +96,7 @@ export function Hero({ zh }: { zh: boolean }) {
             <a className="pill ghost" href="#lab"><SlidersHorizontal size={17}/>{zh ? '移动镜面' : 'Move the mirror'}</a>
           </div>
         </div>
-        <button type="button" className="expand" aria-label={zh ? '查看完整装置图' : 'View the full setup'} title={zh ? '查看完整装置图' : 'View the full setup'} onClick={() => dialog.current?.showModal()}><Expand size={20}/></button>
+        <button type="button" className="expand" aria-label={zh ? '查看完整装置图' : 'View the full setup'} title={zh ? '查看完整装置图' : 'View the full setup'} onClick={() => { setExpanded(true); setPlaying(false); dialog.current?.showModal() }}><Expand size={20}/></button>
       </div>
       <div className="tour wrap">
         <div className="tour-title">
@@ -104,7 +108,8 @@ export function Hero({ zh }: { zh: boolean }) {
         <p aria-live="polite">{stop ? (zh ? stop.cn : stop.body) : (zh ? '迈克尔逊干涉仪把一束光分成两路。两束光走过不同的路程，再次汇合时，就形成了明暗相间的干涉环。' : 'The laser beam splits in two. Each beam travels to a mirror and back. The difference in their path lengths determines where they reinforce or cancel each other, forming bright and dark rings.')}</p>
       </div>
       <dialog ref={dialog} className="lightbox" aria-label={zh ? '迈克尔逊干涉仪' : 'Michelson interferometer'} onClick={e => { if(e.target === dialog.current) dialog.current?.close() }}>
-        <img src={bench} alt={zh ? altZh : altEn} />
+        <img src={base + 'bench-1680.webp'} srcSet={srcSet} sizes={sizes} width="1680" height="1260" alt={zh ? altZh : altEn} />
+        {expanded && <img className="original" src={base + 'mk_blender.jpg'} alt="" decoding="async" onLoad={e => e.currentTarget.classList.add('ready')}/>}
         <button className="expand" type="button" onClick={() => dialog.current?.close()} aria-label={zh ? '关闭' : 'Close'}><X /></button>
       </dialog>
     </section>

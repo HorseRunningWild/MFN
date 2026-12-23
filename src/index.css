@@ -42,7 +42,7 @@ svg{display:block;flex:none}
 .hero{isolation:isolate;position:relative;overflow:hidden;background:var(--night);color:#fff;--bench-w:min(75vw,1165px)}
 .hero-inner{position:relative;height:calc(var(--bench-w)*.654);min-height:530px;display:flex;align-items:center;pointer-events:none}
 .hero-inner :is(a,button,.intro p,.intro h1){pointer-events:auto}
-.bench{width:var(--bench-w);aspect-ratio:4/3;position:absolute;right:max(-4vw,calc((100vw - 1550px)/2 - 60px));top:0;isolation:isolate}
+.bench{background-size:100% 100%;width:var(--bench-w);aspect-ratio:4/3;position:absolute;right:max(-4vw,calc((100vw - 1550px)/2 - 60px));top:0;isolation:isolate}
 .bench-image,.beam,.bench:after{position:absolute;inset:0;width:100%;height:100%}
 .bench-image{object-fit:contain}
 .bench:after{content:"";pointer-events:none;z-index:1;background:
@@ -89,7 +89,9 @@ h1 em,.dark h2 em{color:#ff6757}
 .tour p{font-size:1rem;line-height:1.62;color:#c5c7cb;max-width:62ch;text-wrap:pretty}
 .lightbox{padding:0;background:transparent;border:0;max-width:95vw;max-height:96dvh;overflow:visible}
 .lightbox::backdrop{background:#07080bea}
-.lightbox img{max-height:92dvh;max-width:94vw;object-fit:contain}
+.lightbox img{width:min(94vw,122.66dvh);height:auto;object-fit:contain}
+.lightbox .original{position:absolute;inset:0;opacity:0;transition:opacity .16s}
+.lightbox .original.ready{opacity:1}
 .lightbox .expand{right:16px;bottom:auto;top:16px;background:var(--night);color:white}
 body:has(dialog[open]){overflow:hidden}
 .light-section,.dark .wrap{padding-block:clamp(76px,8vw,132px)}
@@ -207,7 +209,7 @@ pre{font:400 .91rem/1.75 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap
 footer{padding:38px 0 46px;flex-wrap:wrap}
 footer span,footer a:not(.brand){font-size:.87rem;color:var(--muted)}
 footer a{gap:8px;display:inline-flex}
-footer .brand img{width:30px;height:30px}
+footer .brand svg{width:30px;height:30px}
 footer .brand{font-size:1.25rem}
 
 :lang(zh-Hans) :is(h1,h2,h3):not([lang=en]){font-weight:550;letter-spacing:-.035em;line-height:1.23}
@@ -257,7 +259,7 @@ footer .brand{font-size:1.25rem}
 @media(max-width:860px){
   :root{--header:66px;--gutter:6vw}
   .brand{font-size:1.4rem;gap:9px}
-  .brand img{width:32px;height:32px}
+  .brand svg{width:32px;height:32px}
   .menu-button{display:block}
   .header-actions{gap:19px}
   .paper-link{min-height:36px;font-size:.85rem;padding:0 15px}
