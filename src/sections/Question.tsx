@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArmDiagram } from '@/components/ArmDiagram'
-import { HALF_WAVELENGTH_NM as period, decomposeDisplacement } from '@/lib/interferometry'
+import { HALF_WAVELENGTH_NM as period, centerBrightness, decomposeDisplacement } from '@/lib/interferometry'
 
 function wave(phase: number) {
   return Array.from({length: 301}, (_, index) => {
@@ -18,7 +18,7 @@ export function PhasePlot({ distance, zh, max, onMove }: {
   const [mode, setMode] = useState<'arm' | 'waves' | 'phase'>('arm')
   const { kappa } = decomposeDisplacement(distance)
   const x = 7 + 486 * distance / (period * 3)
-  const level = (1 + Math.cos(2 * Math.PI * kappa)) / 2
+  const level = centerBrightness(kappa)
   return <div className="phase-plot">
     <div className="plot-modes" role="group" aria-label={zh ? '选择图示' : 'Choose a plot'}>
       <button type="button" aria-pressed={mode === 'arm'} onClick={() => setMode('arm')}>{zh ? '干涉臂' : 'Mirrors'}</button>

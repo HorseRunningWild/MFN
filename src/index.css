@@ -428,7 +428,7 @@ footer .brand{font-size:1.25rem}
 .mirror-rail:focus-visible{outline:none}
 .mirror-rail:focus-visible .mirror-face{stroke:#3989de;stroke-width:4}
 .mirror-grip:hover .mirror-face{fill:#a6271d}
-.phase-equations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:clamp(28px,3.5vw,55px);border-block:1px solid var(--line);padding-block:30px}
+.phase-equations{scroll-margin-top:16px;display:grid;grid-template-columns:1fr 1.12fr .94fr .94fr;margin-block:clamp(28px,3.5vw,55px);border-block:1px solid var(--line);padding-block:30px}
 .phase-equations>div{display:grid;justify-items:center;align-items:center;grid-template-rows:auto 4.6rem auto}
 .phase-equations>div+div{border-left:1px solid var(--line)}
 .phase-equations .mini{font-size:clamp(.68rem,.9vw,.78rem);letter-spacing:.075em;color:var(--muted)}
@@ -439,6 +439,16 @@ footer .brand{font-size:1.25rem}
 .fitting p{color:var(--muted);font-size:clamp(.98rem,1.1vw,1.07rem);line-height:1.72;text-wrap:pretty}
 .fitting p+p{margin-top:14px}
 .fitting math{margin-block:.6em}
+.cosine-plot{margin-block:1rem}
+.cosine-plot svg{width:100%;overflow:visible}
+.cosine-plot figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:.94rem;font-variant-numeric:tabular-nums}
+.cosine-plot b{color:var(--red);font-weight:550}
+.cosine-plot button{padding-inline:15px}
+.cosine-plot button:disabled{cursor:default;color:#979ba0;border-color:var(--line);background:none}
+@media(min-width:751px) and (max-width:980px){
+  .phase-equations{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
+  .phase-equations>div:nth-child(3){border-left:none}
+}
 @media(max-width:860px){
   .phase-plot .arm-diagram{max-height:235px}
   .fitting{grid-template-columns:1fr;gap:28px}
@@ -456,5 +466,7 @@ footer .brand{font-size:1.25rem}
   .plot-modes button{font-size:clamp(.74rem,3.5vw,.92rem)}
   .arm-diagram{font-size:20px}
   .phase-equations .mini{max-width:12.5em}
+  .cosine-plot figcaption{font-size:.85rem}
+  .cosine-plot button{padding-inline:11px}
   .phase-equations math{font-size:clamp(1rem,5vw,1.35rem)}
 }

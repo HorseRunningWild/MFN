@@ -39,6 +39,11 @@ export function clamp01(value: number) {
   return Math.min(1, Math.max(0, value))
 }
 
+/** Ideal normalized intensity at the camera center, for equal beam amplitudes. */
+export function centerBrightness(cycles: number) {
+  return (1 + Math.cos(2 * Math.PI * cycles)) / 2
+}
+
 /**
  * A compact, deterministic visualization of Eq. 4 and the noise modulation in
  * Eq. 15. It generates illustrative interferograms, not recorded model data.

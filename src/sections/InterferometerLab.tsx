@@ -81,7 +81,7 @@ export function InterferometerLab({ zh }: { zh: boolean }) {
         <p>{zh ? <><strong>试着切换这三个位移。</strong>每次多走约 316.5 纳米，条纹完全相同。</> : <><strong>Try these three distances.</strong> Each step adds about 316.5 nm, yet the rings look identical.</>}</p>
         <div className="options">{stops.map(d => <button key={d} type="button" onClick={() => select(d)} aria-pressed={distance === d}>{d.toFixed(1)} nm</button>)}</div>
       </div>
-      <PhaseAmbiguity distance={distance} zh={zh}/>
+      <PhaseAmbiguity distance={distance} zh={zh} onMove={select}/>
       <FrameInspector displacement={distance} zh={zh}/>
     </section>
   )
