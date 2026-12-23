@@ -2,12 +2,10 @@ import path from 'path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { inspectAttr } from 'kimi-plugin-inspect-react'
 
 export default defineConfig({
   base: './',
   plugins: [
-    inspectAttr(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -17,8 +15,8 @@ export default defineConfig({
         name: 'MFN — Multimodal Fusion Network',
         short_name: 'MFN',
         description: 'Interactive project page for neural micro-displacement measurement via Michelson interferometry.',
-        theme_color: '#111310',
-        background_color: '#111310',
+        theme_color: '#101114',
+        background_color: '#101114',
         display: 'standalone',
         start_url: './',
         icons: [
@@ -36,11 +34,6 @@ export default defineConfig({
   ],
   build: {
     assetsInlineLimit: 100000,
-    rollupOptions: {
-      output: {
-        manualChunks: { charts: ['recharts'] },
-      },
-    },
   },
   server: { port: 3000 },
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },

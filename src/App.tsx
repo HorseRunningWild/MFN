@@ -1,25 +1,42 @@
+import { useEffect, useState } from 'react'
 import { Header } from '@/components/Header'
 import { Hero } from '@/sections/Hero'
-import { Question } from '@/sections/Question'
-import { Architecture } from '@/sections/Architecture'
 import { InterferometerLab } from '@/sections/InterferometerLab'
+import { Architecture } from '@/sections/Architecture'
 import { Evidence } from '@/sections/Evidence'
 import { PaperSection } from '@/sections/PaperSection'
 
+function initialLanguage() {
+  const query = new URLSearchParams(location.search).get('lang')
+  if (query === 'zh' || query === 'en') return query === 'zh'
+  try { return localStorage.getItem('mfn-language') === 'zh' } catch { return false }
+}
+
 export default function App() {
+  const [zh, setZh] = useState(initialLanguage)
+  useEffect(() => {
+    document.documentElement.lang = zh ? 'zh-Hans' : 'en'
+    document.title = zh ? 'MFN · 用光测量微小位移' : 'MFN · Measuring motion with light'
+  }, [zh])
+  const toggleLanguage = () => {
+    const lang = zh ? 'en' : 'zh'
+    try { localStorage.setItem('mfn-language', lang) } catch { /* Storage may be disabled. */ }
+    const url = new URL(location.href)
+    url.searchParams.set('lang', lang)
+    history.replaceState(null, '', url)
+    setZh(!zh)
+  }
   return (
-    <div className="app-shell">
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <Header />
-      <div className="vertical-mission" aria-hidden="true">DISPLACEMENT · PHASE · ORDER · DISPLACEMENT · PHASE · ORDER</div>
+    <>
+      <a className="skip-link" href="#main-content">{zh ? '跳到正文' : 'Skip to content'}</a>
+      <Header zh={zh} toggleLanguage={toggleLanguage} />
       <main id="main-content">
-        <Hero />
-        <Question />
-        <Architecture />
-        <InterferometerLab />
-        <Evidence />
-        <PaperSection />
+        <Hero zh={zh} />
+        <InterferometerLab zh={zh} />
+        <Architecture zh={zh} />
+        <Evidence zh={zh} />
+        <PaperSection zh={zh} />
       </main>
-    </div>
+    </>
   )
 }

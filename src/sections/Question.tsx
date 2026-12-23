@@ -1,49 +1,50 @@
-import { ArrowDown, IterationCcw, Network } from 'lucide-react'
+import { useState } from 'react'
+import { HALF_WAVELENGTH_NM as period, decomposeDisplacement } from '@/lib/interferometry'
 
-export function Question() {
-  return (
-    <section id="question" className="section question-section">
-      <div className="section-marker">01 / THE AMBIGUITY</div>
-      <div className="question-heading">
-        <h2>A phase gives you<br />a fraction. <em>Not the<br />whole distance.</em></h2>
-        <div className="question-intro">
-          <p>
-            Single-wavelength Michelson interferometry is extraordinarily sensitive. But once displacement exceeds half a wavelength, the interference signal becomes non-unique.
-          </p>
-          <p>
-            MFN separates the measurement into two different questions: <strong>which integer order?</strong> and <strong>where inside that order?</strong>
-          </p>
-          <a className="text-link" href="#lab">See the decomposition <ArrowDown size={17} aria-hidden="true" /></a>
-        </div>
-      </div>
+function wave(phase: number) {
+  return Array.from({length: 301}, (_, index) => {
+    const x = index / 300
+    return `${7 + 486*x},${74 - 45 * Math.sin(6 * Math.PI * x + phase)}`
+  }).join(' ')
+}
 
-      <div className="equation-stage" aria-label="Displacement equals half wavelength times integer order plus fractional order">
-        <div className="equation-main">
-          <span>ΔL</span><span>=</span><span className="fraction"><i>λ</i><i>2</i></span><span>( n + κ )</span>
-        </div>
-        <div className="equation-labels">
-          <div><strong>n</strong><span>INTEGER ORDER</span><p>A discrete classification problem.</p></div>
-          <div><strong>κ</strong><span>FRACTIONAL ORDER</span><p>A continuous regression problem.</p></div>
-          <div><strong>λ / 2</strong><span>633.02 / 2 nm</span><p>The physical scale in this experiment.</p></div>
-        </div>
-      </div>
+const reference = wave(0)
+const ticks = [0, 1, 2, 3]
 
-      <div className="route-comparison">
-        <article className="route-old">
-          <IterationCcw size={30} strokeWidth={1.4} aria-hidden="true" />
-          <span className="route-label">CONVENTIONAL / HAA</span>
-          <h3>Fit. Refine. Repeat.</h3>
-          <p>Differential evolution performs global search, then L-BFGS-B refines parameters. Severe noise can destabilize convergence and inflate runtime.</p>
-          <div className="route-flow"><span>IMAGE</span><b>→</b><span>GLOBAL SEARCH</span><b>→</b><span>LOCAL FIT</span></div>
-        </article>
-        <article className="route-new">
-          <Network size={30} strokeWidth={1.4} aria-hidden="true" />
-          <span className="route-label">PROPOSED / MFN</span>
-          <h3>Two heads. One measurement.</h3>
-          <p>A single forward pass fuses complementary observables, then predicts sub-λ/2 displacement and integer order through separate heads.</p>
-          <div className="route-flow"><span>IMAGE + TIME</span><b>→</b><span>FUSION</span><b>→</b><span>n + κ</span></div>
-        </article>
-      </div>
-    </section>
-  )
+export function PhasePlot({ distance, zh }: { distance: number; zh: boolean }) {
+  const [waves, setWaves] = useState(true)
+  const { kappa } = decomposeDisplacement(distance)
+  const x = 7 + 486 * distance / (period * 3)
+  const level = (1 + Math.cos(2 * Math.PI * kappa)) / 2
+  return <div className="phase-plot">
+    <div className="plot-modes" role="group" aria-label={zh ? '选择图示' : 'Choose a plot'}>
+      <button type="button" aria-pressed={waves} onClick={() => setWaves(true)}>{zh ? '光波叠加' : 'Light waves'}</button>
+      <button type="button" aria-pressed={!waves} onClick={() => setWaves(false)}>{zh ? '相位跃变' : 'Phase jumps'}</button>
+    </div>
+    {waves ? <>
+      <div className="plot-key"><span>{zh ? '固定镜返回的光' : 'Fixed mirror'}</span><span>{zh ? '移动镜返回的光' : 'Moving mirror'}</span></div>
+      <svg viewBox="0 0 500 148" role="img" aria-label={zh ? '两束返回光波的相对位置决定中心亮度。' : 'Two returning waves. Their relative alignment sets the brightness at the center.'}>
+        {[29,74,119].map(y => <path key={y} d={`M7 ${y}h486`} stroke="#d8dadd"/>)}
+        <polyline points={reference} stroke="#444c59" fill="none" strokeWidth="3.5" />
+        <polyline points={wave(kappa * 2 * Math.PI)} stroke="var(--red)" strokeWidth="3" fill="none" strokeDasharray="9 3" />
+      </svg>
+      <p className="small"><b>{zh ? '中心亮度' : 'Center brightness'} {Math.round(level*100)}%</b> {zh ? '波峰相遇时更亮，波峰遇到波谷时变暗。' : 'Matching peaks make the center bright. A peak meeting a trough makes it dark.'}</p>
+    </> : <>
+      <div className="plot-key"><span>{zh ? '镜面位移' : 'Mirror travel'}</span><span>{zh ? '条纹读数' : 'Fringe reading'}</span></div>
+      <svg role="img" aria-label={zh ? '实际位移持续增加，条纹读数每隔半个波长回到零。' : 'Mirror travel rises steadily. The fringe reading resets every half wavelength.'} viewBox="0 0 500 148">
+        {ticks.map(n => <path key={n} d={`M7 ${135-n*40}h486`} stroke="#dee0e2"/>)}
+        {ticks.map(n => <path key={n} d={`M${7+162*n} 15v120`} stroke="#d9dadd" strokeDasharray="3 4"/>)}
+        <path d="M7 135 493 15" stroke="#444c59" strokeWidth="2.4"/>
+        {[7,169,331].map(left => <g key={left}>
+          <path d={`M${left} 135l162 -40`} stroke="var(--red)" strokeWidth="2.6"/>
+          {left !== 331 && <path d={`M${left+162} 95v40`} stroke="var(--red)" strokeWidth="1.5" strokeDasharray="4 4"/>}
+        </g>)}
+        <path d={`M${x} 4v140`} stroke="#121418" strokeOpacity=".48" />
+        <circle cx={x} cy={135-40*distance/period} r="5.5" fill="#444c59" stroke="white" strokeWidth="2"/>
+        <circle cx={x} cy={135-40*kappa} r="5" fill="var(--red)" stroke="white" strokeWidth="2"/>
+      </svg>
+      <div className="plot-labels">{ticks.map(n => <span key={n}>{n ? (period * n).toFixed(1) : 0}{n===3 && ' nm'}</span>)}</div>
+      <p className="small">{zh ? '镜面向前移动时，红色读数每隔 316.5 纳米就回到零。' : 'As travel increases, the red reading resets every 316.5 nm.'}</p>
+    </>}
+  </div>
 }

@@ -1,57 +1,27 @@
-# MFN — Multimodal Fusion Network
+# MFN · Measuring motion with light
 
-Interactive research project page for:
+[English](https://horserunningwild.github.io/MFN/) · [中文](https://horserunningwild.github.io/MFN/?lang=zh) · [Paper](https://doi.org/10.1016/j.optlastec.2026.115225) · [Research code](https://github.com/HorseRunningWild/MFN-for-Micro-displacement-Measurement-)
 
-**Multimodal fusion network for micro-displacement measurement via Michelson interferometer**  
-Optics & Laser Technology 201 (2026), article 115225.  
-DOI: https://doi.org/10.1016/j.optlastec.2026.115225
+This interactive companion to *Multimodal fusion network for micro-displacement measurement via Michelson interferometer* follows a laser through the instrument, explains why a smoothly moving mirror produces jumps in the phase reading, and shows how a short history of image statistics helps MFN recover the missing whole cycles.
 
-## Run locally
+## Explore the page
 
-```bash
-npm install
-npm run dev
-```
+- **The setup** uses the author's Blender rendering. Select an optical component, play the four-stage beam tour, or enlarge the original image.
+- **Phase jumps** pairs a mirror slider with simulated interference rings. Switch between the two returning waves and the wrapped displacement graph. The three preset distances are one full fringe period apart.
+- **Image inputs** computes frame differences, log Fourier spectra and seven descriptors when expanded. Adjust simulated noise and contrast independently.
+- **How MFN works** compares two motions across five frames. Toggle a motion-dependent disturbance to see the effect on measured pixel variance, then compare the fine distance and whole-cycle count.
+- **Results and paper** give the reported ablation and test metrics, experiment conditions, original PDF, model repository, and BibTeX.
 
-Production build:
+Use the language control to change languages. The page remembers this choice locally. A URL with `?lang=zh` or `?lang=en` takes precedence.
 
-```bash
-npm run build
-npm run preview
-```
+## What the demonstrations represent
 
-## What is implemented
+The [research implementation](https://github.com/HorseRunningWild/MFN-for-Micro-displacement-Measurement-/blob/main/simulate_figure.py) uses a wavelength of 633.017 nm. A mirror displacement d changes the round-trip optical path by 2d, so the phase shift is 4πd/λ. The ideal image repeats every 316.5085 nm. All calculations use the full value before rounding for display.
 
-- Responsive editorial project page with desktop and mobile navigation.
-- Synthetic Michelson interferograms generated locally from the paper's optical model.
-- Interactive displacement, noise, and contrast controls with three presets and a displacement scan.
-- Raw, frame-difference, and centered log-scaled 2D FFT visualizations.
-- Seven numerical descriptors computed from each synthetic frame.
-- Algebraic decomposition of displacement into integer order `n` and fractional order `κ`.
-- Interactive architecture and evidence sections using values checked against the paper.
-- BibTeX copy and download actions.
-- Installable PWA shell; navigation requests remain network-only.
+The rings follow a simplified radial phase and Gaussian illumination model based on Eq. 4. The two histories advance by 0.25 and 1.25 cycles per step. The illustrative disturbance prescribes a larger transient loss of contrast for the larger step and adds synthetic noise. The graph computes variance from these frames. The step sizes and cycle counts are known inputs to the illustration. The browser does not run trained weights. Figure 7 of the paper supplies the measured comparison with and without the temporal branch.
 
-## Important boundary
+## Run and deploy
 
-The live lab is a **principle demonstration, not MFN inference**. No trained model weights, recorded activations, or experimental sequences were supplied. The displayed `n` and `κ` are computed directly from the selected displacement. All synthetic visuals are labeled accordingly in the interface.
+Use Node.js 22. Run `npm install` and `npm run dev` for local development. Run `npm run build:pages` to type-check and build for the GitHub Pages path `/MFN/`. The workflow in [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) publishes the contents of `dist/` on pushes to `main`.
 
-The noise chart plots HAA at 100 nm only as the lower bound of the paper's reported `>100 nm` result. No complete experimental curves were digitized or invented.
-
-## Stack
-
-React, TypeScript, Vite, Tailwind CSS, FFT.js, Recharts, Lucide icons, and vite-plugin-pwa. Fonts are bundled locally; the running page makes no external asset requests.
-
-## GitHub Pages
-
-The project site is configured for this address:
-
-https://horserunningwild.github.io/MFN/
-
-To activate deployment, move the prepared `deploy-pages.yml` file to `.github/workflows/deploy-pages.yml` and commit that change in GitHub. The workflow then builds and publishes the site automatically on every push to `main`; it also supports manual runs from the Actions tab.
-
-Run `npm run build:pages` to test the same build locally. Fonts are embedded in the CSS so the deployment contains no binary assets.
-
-## Repository
-
-https://github.com/HorseRunningWild/MFN
+See [Credits](CREDITS.md) for the article, artwork and font licenses.

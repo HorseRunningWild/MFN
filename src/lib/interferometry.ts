@@ -1,6 +1,6 @@
 import FFT from 'fft.js'
 
-export const WAVELENGTH_NM = 633.02
+export const WAVELENGTH_NM = 633.017
 export const HALF_WAVELENGTH_NM = WAVELENGTH_NM / 2
 export const SIMULATION_SIZE = 128
 
@@ -53,7 +53,8 @@ export function generateInterferogram({
   const image = new Float32Array(size * size)
   const random = mulberry32(seed)
   const eta = noise / 40
-  const phaseOffset = (2 * Math.PI * displacement) / WAVELENGTH_NM
+  // Reflections double the change in optical path for a given mirror step.
+  const phaseOffset = 2 * Math.PI * decomposeDisplacement(displacement).kappa
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
@@ -61,10 +62,14 @@ export function generateInterferogram({
       const ny = ((y + 0.5) / size - 0.5) * 2
       const r2 = nx * nx * 1.18 + ny * ny * 1.18
       const r4 = r2 * r2
-      const envelope = Math.exp(-1.55 * r2)
-      const phase = phaseOffset + 5.2 * r2 + 1.15 * r4
+      const envelope = Math.exp(-0.85 * r2)
+      const phase = phaseOffset + 30 * r2 + 1.15 * r4
       const ideal = 0.5 * envelope * (1 + contrast * Math.cos(phase))
 
+      if (eta === 0) {
+        image[y * size + x] = ideal
+        continue
+      }
       const background = (1 - 0.055 * r2) * (1 + 0.055 * nx - 0.035 * ny)
       const shot = gaussian(random) * 0.18 * Math.sqrt(Math.max(ideal, 0.015))
       const readout = gaussian(random) * 0.14
@@ -208,8 +213,8 @@ export function extractScalarFeatures(
 }
 
 export function decomposeDisplacement(displacement: number) {
-  const order = Math.floor(displacement / HALF_WAVELENGTH_NM)
-  const fractionalDistance = displacement - order * HALF_WAVELENGTH_NM
+  const order = Math.floor(displacement / HALF_WAVELENGTH_NM + 1e-10)
+  const fractionalDistance = Math.max(0, displacement - order * HALF_WAVELENGTH_NM)
   const kappa = fractionalDistance / HALF_WAVELENGTH_NM
   return { order, kappa, fractionalDistance }
 }

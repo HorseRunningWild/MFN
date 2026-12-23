@@ -1,49 +1,47 @@
-import { useState } from 'react'
-import { ArrowUpRight, Github, Menu, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { FileText, Menu, X } from 'lucide-react'
 
-const navigation = [
-  ['Question', '#question'],
-  ['Architecture', '#architecture'],
-  ['Live lab', '#lab'],
-  ['Evidence', '#evidence'],
-  ['Paper', '#paper'],
-]
+export function Brand() {
+  return <a className="brand" href="#top" aria-label="MFN"><img alt="" src={import.meta.env.BASE_URL + 'favicon.svg'} width="38" height="38" />MFN</a>
+}
 
-export function Header() {
+export function Header({ zh, toggleLanguage }: { zh: boolean; toggleLanguage: () => void }) {
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState('top')
+  const menu = useRef<HTMLButtonElement>(null)
+  const items = [
+    ['top', zh ? '实验装置' : 'The setup'],
+    ['question', zh ? '相位跃变' : 'Phase jumps'],
+    ['architecture', zh ? '模型原理' : 'How MFN works'],
+    ['evidence', zh ? '实验结果' : 'Results'],
+  ]
+  useEffect(() => {
+    const anchors = ['top', 'question', 'architecture', 'evidence', 'paper'].map(id => document.getElementById(id)!)
+    const update = () => setActive(anchors.filter(el => el.getBoundingClientRect().top <= 125).pop()?.id ?? 'top')
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && open) { setOpen(false); menu.current?.focus() }
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('keydown', close)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('keydown', close)
+    }
+  }, [open])
   return (
-    <header className="site-header">
-      <a className="brand" href="#top" aria-label="MFN home" onClick={() => setOpen(false)}>
-        MFN<span> / 2026</span>
-      </a>
-      <nav className="desktop-nav" aria-label="Primary navigation">
-        {navigation.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-      </nav>
-      <a className="header-repo" href="https://github.com/HorseRunningWild/MFN" target="_blank" rel="noreferrer">
-        <Github size={16} aria-hidden="true" /> Repository <ArrowUpRight size={14} aria-hidden="true" />
-      </a>
-      <button
-        className="menu-toggle"
-        type="button"
-        aria-label={open ? 'Close navigation' : 'Open navigation'}
-        aria-expanded={open}
-        aria-controls="mobile-navigation"
-        onClick={() => setOpen((value) => !value)}
-      >
-        {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-      </button>
-      {open && (
-        <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
-          {navigation.map(([label, href], index) => (
-            <a key={href} href={href} onClick={() => setOpen(false)}>
-              <span>0{index + 1}</span>{label}
-            </a>
-          ))}
-          <a href="https://github.com/HorseRunningWild/MFN" target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
-            <span>06</span>GitHub repository
-          </a>
+    <header className="site-header" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
+      <div className="wrap header-inner">
+        <div className="wordmark" onClick={() => setOpen(false)}><Brand /></div>
+        <nav id="sections" className={open ? 'is-open' : ''} aria-label={zh ? '章节' : 'Sections'}>
+          {items.map(([href, label]) => <a key={href} href={'#' + href} aria-current={active === href ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
         </nav>
-      )}
+        <div className="header-actions">
+          <button type="button" className="language" onClick={toggleLanguage} aria-label={zh ? 'Switch to English' : '切换到中文'}>{zh ? 'EN' : '中文'}</button>
+          <a href="#paper" className="pill paper-link" onClick={() => setOpen(false)}><FileText aria-hidden="true" size={16}/>{zh ? '论文' : 'Paper'}</a>
+          <button type="button" ref={menu} className="menu-button" aria-label={zh ? '导航菜单' : 'Menu'} aria-controls="sections" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
+        </div>
+      </div>
     </header>
   )
 }

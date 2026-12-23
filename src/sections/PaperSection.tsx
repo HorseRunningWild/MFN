@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { ArrowUpRight, Check, Copy, Download, Github } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Check, Copy, Download, FileText, Github, Plus } from 'lucide-react'
+import { Brand } from '@/components/Header'
 
 const citation = `@article{jia2026multimodal,
   title   = {Multimodal fusion network for micro-displacement measurement via Michelson interferometer},
@@ -11,88 +12,47 @@ const citation = `@article{jia2026multimodal,
   doi     = {10.1016/j.optlastec.2026.115225}
 }`
 
-export function PaperSection() {
-  const [copyStatus, setCopyStatus] = useState('Copy BibTeX')
-
+export function PaperSection({ zh }: { zh: boolean }) {
+  const [status, setStatus] = useState<'copy' | 'copied' | 'fallback'>('copy')
+  const entry = useRef<HTMLElement>(null)
   const copyCitation = async () => {
     try {
       await navigator.clipboard.writeText(citation)
-      setCopyStatus('Copied')
-      window.setTimeout(() => setCopyStatus('Copy BibTeX'), 1800)
+      setStatus('copied')
+      window.setTimeout(() => setStatus('copy'), 2000)
     } catch {
-      setCopyStatus('Select text to copy')
+      window.getSelection()?.selectAllChildren(entry.current!)
+      setStatus('fallback')
     }
   }
 
-  const downloadCitation = () => {
-    const url = URL.createObjectURL(new Blob([citation], { type: 'text/plain;charset=utf-8' }))
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = 'mfn-2026.bib'
-    anchor.click()
-    URL.revokeObjectURL(url)
-  }
-
   return (
-    <section id="paper" className="section paper-section">
-      <div className="section-marker">05 / THE PAPER</div>
-      <div className="paper-grid">
-        <div className="paper-main">
-          <span className="paper-venue">FULL LENGTH ARTICLE / OPEN ACCESS</span>
-          <h2>Multimodal fusion network for micro-displacement measurement via Michelson interferometer</h2>
-          <p className="paper-authors">Zixing Jia<sup>1</sup>, Jiawei Li<sup>1</sup>, Xin Li<sup>1</sup>, Zheng Kuang, Yuehua Chen, Ziping Chen &amp; Xudong Lin</p>
-          <p className="paper-equal"><sup>1</sup> These authors contributed equally.</p>
-          <div className="paper-affiliations">
-            <p>School of Physics and Astronomy, Sun Yat-sen University</p>
-            <p>TianQin Research Center for Guangdong Gravitational Physics · Frontiers Science Center for TianQin · Gravitational Wave Research Center of CNSA</p>
-          </div>
-          <div className="paper-actions">
-            <a className="button button-primary" href="https://doi.org/10.1016/j.optlastec.2026.115225" target="_blank" rel="noreferrer">Read at DOI <ArrowUpRight size={17} aria-hidden="true" /></a>
-            <a className="button button-outline" href="https://github.com/HorseRunningWild/MFN" target="_blank" rel="noreferrer"><Github size={17} aria-hidden="true" /> Source repository</a>
-          </div>
-          <div className="publication-ledger">
-            <div><span>JOURNAL</span><strong>Optics &amp; Laser Technology</strong></div>
-            <div><span>VOLUME / ARTICLE</span><strong>201 / 115225</strong></div>
-            <div><span>PUBLISHED</span><strong>2 April 2026</strong></div>
-            <div><span>LICENSE</span><strong>CC BY-NC-ND 4.0</strong></div>
-          </div>
+    <section id="paper" className="paper dark">
+      <div className="wrap">
+        <p className="kicker">{zh ? '论文与引用' : 'Paper & citation'}</p>
+        <h2 lang="en">Multimodal fusion network for micro-displacement measurement via Michelson interferometer</h2>
+        <p className="authors"><a href="https://horserunningwild.github.io/" target="_blank" rel="noreferrer">Zixing Jia</a><sup>*</sup>, Jiawei Li<sup>*</sup>, Xin Li<sup>*</sup>, Zheng Kuang, Yuehua Chen, Ziping Chen<sup>†</sup> &amp; Xudong Lin<sup>†</sup></p>
+        <p className="credit">{zh ? '* 共同第一作者　† 通讯作者　·　中山大学' : '* Equal contribution　 † Corresponding authors　 ·　 Sun Yat-sen University'}</p>
+        <p className="journal">Optics &amp; Laser Technology <strong>201</strong> (2026), 115225</p>
+        <div className="actions">
+          <a className="pill hot" href={import.meta.env.BASE_URL + 'MFN.pdf'} target="_blank" rel="noreferrer"><FileText size={17}/>{zh ? '阅读论文 PDF' : 'Read the PDF'}</a>
+          <a className="pill ghost" href="https://github.com/HorseRunningWild/MFN-for-Micro-displacement-Measurement-" target="_blank" rel="noreferrer"><Github size={17}/>{zh ? '模型代码' : 'Model code'}</a>
+          <a className="doi" href="https://doi.org/10.1016/j.optlastec.2026.115225" target="_blank" rel="noreferrer">DOI 10.1016/j.optlastec.2026.115225</a>
         </div>
-
-        <aside className="limits-panel">
-          <span>BOUNDARIES / NOT CLAIMS</span>
-          <h3>What still limits the measurement.</h3>
-          <ul>
-            <li><strong>Calibration.</strong> Voltage–displacement calibration primarily limits displacement-head accuracy during fine-tuning.</li>
-            <li><strong>Range.</strong> Experiments focus on 0–2 μm; larger displacements may require different parameters and optimization.</li>
-            <li><strong>Physical noise.</strong> Sensor dynamics, actuator hysteresis, mounting and synchronization contribute to system uncertainty.</li>
-            <li><strong>Availability.</strong> The paper states that data will be made available upon request.</li>
-          </ul>
-        </aside>
+        <details className="further">
+          <summary>{zh ? '引用这篇论文' : 'Cite this paper'}<Plus size={20}/></summary>
+          <pre tabIndex={0}><code ref={entry}>{citation}</code></pre>
+          <div className="actions citation-actions">
+            <button className="pill ghost" type="button" onClick={copyCitation} aria-live="polite">{status === 'copied' ? <Check size={16}/> : <Copy size={16}/>}{status === 'copied' ? (zh ? '已复制' : 'Copied') : status === 'fallback' ? (zh ? '请复制所选文本' : 'Copy selected text') : (zh ? '复制 BibTeX' : 'Copy BibTeX')}</button>
+            <a className="pill ghost" download="mfn-2026.bib" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(citation)}><Download size={16}/>{zh ? '下载 .bib' : 'Download .bib'}</a>
+          </div>
+        </details>
+        <footer>
+          <Brand/>
+          <span>{zh ? '原论文' : 'Article'} © 2026 {zh ? '作者' : 'The Authors'} · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noreferrer">CC BY-NC-ND 4.0</a></span>
+          <a href="https://github.com/HorseRunningWild/MFN" target="_blank" rel="noreferrer"><Github size={17}/>{zh ? '网页源码' : 'Page source'}</a>
+        </footer>
       </div>
-
-      <div className="citation-block">
-        <div className="citation-heading">
-          <div><span>CITE THE WORK</span><h3>One measurement. One reference.</h3></div>
-          <div className="citation-actions">
-            <button type="button" onClick={copyCitation}>{copyStatus === 'Copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copyStatus}</button>
-            <button type="button" onClick={downloadCitation}><Download size={16} aria-hidden="true" />Download .bib</button>
-          </div>
-        </div>
-        <pre tabIndex={0}><code>{citation}</code></pre>
-      </div>
-
-      <footer className="site-footer">
-        <div className="footer-mark">MFN</div>
-        <div>
-          <p>Research project page for the 2026 MFN publication.</p>
-          <p>Interactive optical visualizations are generated locally in your browser.</p>
-        </div>
-        <div className="footer-links">
-          <a href="#top">Back to top ↑</a>
-          <a href="https://github.com/HorseRunningWild/MFN" target="_blank" rel="noreferrer">GitHub ↗</a>
-          <a href="https://doi.org/10.1016/j.optlastec.2026.115225" target="_blank" rel="noreferrer">DOI ↗</a>
-        </div>
-      </footer>
     </section>
   )
 }
